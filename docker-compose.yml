@@ -1,7 +1,7 @@
 services:
-  teamsite:
+  teamsite_app:
     image: registry.redyd.dev/helmo/teamsite:latest
-    container_name: teamsite
+    container_name: teamsite_worker
     restart: unless-stopped
     environment:
       - NODE_ENV=production
