@@ -1,47 +1,60 @@
-// Vues partagées entre plusieurs espaces (chef, sécurité).
-import { incidents, present, tasks, teamById, workerById, workers } from "@/data/demo";
-import { Badge, Card, Table } from "./ui";
+"use client";
+
+// Vues partagées entre plusieurs espaces (chef, sécurité), branchées sur l'état partagé.
+import { byId, incidentStatuses, isPresent, teamById, type Incident } from "@/data/demo";
+import { setIncidentStatus, useDemo } from "@/data/store";
+import { Badge, Card, inputCls, Photo, Table } from "./ui";
 
 export function PresenceTable() {
+  const { workers } = useDemo();
   return (
-    <Card title={`Présents sur le chantier : ${present.length} / ${workers.length}`}>
+    <Card title={`Présents sur le chantier : ${workers.filter(isPresent).length} / ${workers.length}`}>
       <Table
-        head={["Ouvrier", "Équipe", "Métier", "Entrée", "Statut"]}
+        head={["Ouvrier", "Équipe", "Métier", "Arrivée", "Départ", "Statut"]}
         rows={workers.map((w) => [
           w.name,
           teamById(w.team).name,
           w.trade,
           w.checkIn ?? "—",
-          <Badge key="s">{w.checkIn && !w.checkOut ? "Présent" : "Absent"}</Badge>,
+          w.checkOut ?? "—",
+          <Badge key="s">{isPresent(w) ? "Présent" : w.checkOut ? "Parti" : "Absent"}</Badge>,
         ])}
       />
     </Card>
   );
 }
 
-export function IncidentTable({ title = "Incidents" }: { title?: string }) {
+// editable : le chef peut changer le statut ; Marc consulte.
+export function IncidentTable({ title = "Incidents", editable = false, show = "all" }: { title?: string; editable?: boolean; show?: "all" | "open" | "resolved" }) {
+  const { incidents, workers } = useDemo();
+  const list = show === "all" ? incidents : incidents.filter((i) => (i.status === "Résolu") === (show === "resolved"));
   return (
-    <Card title={title}>
-      <Table
-        head={["Heure", "Type", "Description", "Zone", "Signalé par", "Gravité", "Statut"]}
-        rows={incidents.map((i) => [
-          i.time, i.type, i.title, i.zone, i.reporter,
-          <Badge key="g">{i.severity}</Badge>,
-          <Badge key="s">{i.status}</Badge>,
-        ])}
-      />
+    <Card title={`${title} (${list.length})`}>
+      {list.length === 0 ? (
+        <p className="text-muted">Aucun incident.</p>
+      ) : (
+        <Table
+          head={["Heure", "Type", "Description", "Zone", "Signalé par", "Gravité", "Photo", "Statut"]}
+          rows={list.map((i) => [
+            i.time, i.type, i.title, i.zone, byId(workers, i.reporter).name,
+            <Badge key="g">{i.severity}</Badge>,
+            i.photo ? <Photo key="p" src={i.photo} alt={`Photo : ${i.title}`} /> : "—",
+            editable ? (
+              <select
+                key="s"
+                aria-label={`Statut de l'incident ${i.title}`}
+                value={i.status}
+                onChange={(e) => setIncidentStatus(i.id, e.target.value as Incident["status"])}
+                className={`${inputCls} min-w-40 py-1.5`}
+              >
+                {incidentStatuses.map((s) => <option key={s}>{s}</option>)}
+              </select>
+            ) : (
+              <Badge key="s">{i.status}</Badge>
+            ),
+          ])}
+        />
+      )}
     </Card>
-  );
-}
-
-export function TaskTable({ filter }: { filter?: (t: (typeof tasks)[number]) => boolean }) {
-  return (
-    <Table
-      head={["Heure", "Tâche", "Zone", "Équipe", "Assigné à", "Statut"]}
-      rows={tasks.filter(filter ?? (() => true)).map((t) => [
-        t.time, t.title, t.zone, teamById(t.team).name, workerById(t.assignee).name,
-        <Badge key="s">{t.status}</Badge>,
-      ])}
-    />
   );
 }

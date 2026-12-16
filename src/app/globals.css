@@ -279,3 +279,9 @@
     color: var(--accent);
   }
 }
+
+/* Animations de la démo (phase 3) */
+@keyframes onss {
+  from { width: 0%; }
+  to { width: 100%; }
+}

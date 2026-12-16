@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { profiles, site, type Profile } from "@/data/demo";
+import { byId, currentWorkerId, profiles, site, type Profile } from "@/data/demo";
+import { resetDemo, useDemo } from "@/data/store";
+import { NetworkBanner, NetworkToggle } from "./Network";
 
 type NavItem = { href: string; label: string };
 
@@ -37,7 +39,20 @@ function Header({ profile, wide }: { profile: Profile; wide: boolean }) {
             {profiles[profile].role} · <span className="text-accent">Prototype de démonstration</span>
           </p>
         </div>
-        <ProfileSwitcher current={profile} />
+        <div className="flex flex-wrap items-center gap-3">
+          <ProfileSwitcher current={profile} />
+          <NetworkToggle />
+          <button
+            type="button"
+            onClick={() => confirm("Réinitialiser la démo ? Tâches, messages, incidents, pointages, stocks, notifications, mode hors ligne et transmission ONSS reviennent à leur état initial.") && resetDemo()}
+            className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-ivory-muted underline underline-offset-4 hover:text-accent"
+          >
+            Réinitialiser la démo
+          </button>
+        </div>
+      </div>
+      <div className="relative z-10">
+        <NetworkBanner boxLink={profile === "chef" ? "/chef/boitier" : undefined} />
       </div>
     </header>
   );
@@ -50,9 +65,23 @@ const isActive = (pathname: string, href: string, home: string) =>
 export function MobileShell({ profile, nav, children }: { profile: Profile; nav: NavItem[]; children: React.ReactNode }) {
   const pathname = usePathname();
   const home = profiles[profile].home;
+  const s = useDemo();
+  const team = byId(s.workers, currentWorkerId).team;
+  const last = s.messages.filter((m) => m.channel === "all" || m.channel === team).at(-1);
+  const unseen = last && last.id !== s.seenMessage && pathname !== "/ouvrier/communication";
   return (
     <div className="flex flex-1 flex-col">
       <Header profile={profile} wide={false} />
+      {unseen && (
+        <Link
+          href="/ouvrier/communication"
+          role="status"
+          className="relative mx-auto mt-3 flex w-[calc(100%-2rem)] max-w-[calc(28rem-2rem)] items-center gap-3 rounded-[var(--radius-btn)] border-2 border-foreground bg-accent px-4 py-3 font-display text-[18px] font-bold uppercase text-foreground shadow-[6px_6px_0_#242423]"
+        >
+          <span aria-hidden className="text-2xl">{last.picto ?? "📣"}</span>
+          Nouvelle consigne de {last.author}
+        </Link>
+      )}
       <main className="mx-auto w-full max-w-md flex-1 px-4 pt-6 pb-28">{children}</main>
       <nav aria-label="Navigation" className="fixed inset-x-0 bottom-0 border-t-2 border-foreground bg-obsidian">
         <ul className="mx-auto grid max-w-md grid-cols-5">

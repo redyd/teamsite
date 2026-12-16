@@ -38,9 +38,9 @@ const tones: Record<string, string> = {
 
 // Couleur déduite du libellé, pour ne pas la répéter dans chaque page.
 const toneOf: Record<string, keyof typeof tones> = {
-  "Terminé": "green", "Envoyé": "green", "Clôturé": "green", "Présent": "green", "OK": "green",
+  "Terminé": "green", "Envoyé (simulation)": "green", "Résolu": "green", "Traité": "green", "Présent": "green", "OK": "green",
   "En cours": "amber", "En attente": "amber", "Pris en charge": "amber", "Moyenne": "amber", "Stock bas": "amber",
-  "Bloqué": "red", "Erreur": "red", "Ouvert": "red", "Élevée": "red", "Rupture": "red", "Absent": "red", "Important": "red",
+  "Bloqué": "red", "Erreur": "red", "Nouveau": "red", "Élevée": "red", "Rupture": "red", "Absent": "red", "Important": "red",
 };
 
 export function Badge({ children }: { children: string }) {
@@ -86,14 +86,56 @@ export function Item({ title, meta, right }: { title: React.ReactNode; meta?: Re
   );
 }
 
-export function Button({ children, large = false }: { children: React.ReactNode; large?: boolean }) {
-  // Visuel seulement : les interactions viendront dans une phase suivante.
-  // large : gros bouton pleine largeur pour l'ouvrier (gants, plein soleil).
+type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { large?: boolean; secondary?: boolean };
+
+// large : gros bouton pleine largeur pour l'ouvrier (gants, plein soleil).
+export function Button({ large = false, secondary = false, className = "", type = "button", ...props }: ButtonProps) {
   return (
-    <button type="button" className={`btn-primary ${large ? "min-h-16 w-full text-[1.375rem]" : ""}`}>
-      {children}
-    </button>
+    <button
+      type={type}
+      className={`${secondary ? "btn-secondary-light" : "btn-primary"} disabled:opacity-40 ${large ? "min-h-16 w-full text-[1.375rem]" : ""} ${className}`}
+      {...props}
+    />
   );
+}
+
+export const inputCls =
+  "w-full rounded-[var(--radius-btn)] border-2 border-border bg-background px-3 py-2.5 text-foreground focus:border-foreground focus:outline-none";
+
+export function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="flex flex-col gap-1.5">
+      <span className="eyebrow text-muted">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+// Choix en gros boutons (statut, gravité…) : un geste, lisible avec des gants.
+export function Choice<T extends string>({ options, value, onChange, label }: { options: readonly T[]; value?: T; onChange: (v: T) => void; label: string }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="grid gap-2" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+      {options.map((o) => (
+        <button
+          key={o}
+          type="button"
+          role="radio"
+          aria-checked={o === value}
+          onClick={() => onChange(o)}
+          className={`min-h-12 rounded-[var(--radius-btn)] border-2 px-2 font-display text-[16px] font-bold uppercase transition-colors ${
+            o === value ? "border-foreground bg-foreground text-ivory" : "border-border bg-background text-foreground hover:border-foreground"
+          }`}
+        >
+          {o}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Photo({ src, alt }: { src?: string; alt: string }) {
+  // eslint-disable-next-line @next/next/no-img-element -- data URL locale, pas d'optimisation possible
+  return src ? <img src={src} alt={alt} className="mt-2 max-h-40 rounded-[var(--radius-badge)] border-2 border-border" /> : null;
 }
 
 export function stockStatus(stock: number, min: number) {
