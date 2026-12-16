@@ -12,6 +12,7 @@ export const profiles: Record<Profile, { name: string; role: string; home: strin
 
 // Date du jour de la démo : sert à repérer les retards (échéances dépassées).
 export const TODAY = "2026-12-16";
+export const TODAY_BE = TODAY.split("-").reverse().join("/");
 
 // Chantier de Sophie, Ahmed et Marc. Thomas supervise tous les chantiers.
 export const MAIN_SITE = "s1";

@@ -7,7 +7,7 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 import {
-  currentWorkerId, initialState, MAIN_SITE, ONSS_SENT, presetConsignes,
+  currentWorkerId, initialState, MAIN_SITE, ONSS_SENT, presetConsignes, TODAY_BE,
   type AlertStatus, type Attachment, type DemoState, type Incident, type Meeting, type Message, type Site, type Task, type Team, type Work,
 } from "./demo";
 
@@ -91,7 +91,6 @@ function update(fn: (s: DemoState) => DemoState) {
 }
 
 const now = () => new Date().toTimeString().slice(0, 5);
-export const today = () => new Date().toLocaleDateString("fr-BE", { day: "2-digit", month: "2-digit", year: "numeric" });
 
 // Heure courante (HH:MM), rafraîchie chaque minute ; null côté serveur pour éviter un décalage à l'hydratation.
 const subscribeMinute = (cb: () => void) => {
@@ -180,7 +179,7 @@ export const scanQr = (workerId = currentWorkerId) =>
       return {
         ...s,
         workers: patch(s.workers, workerId, { checkIn: t }),
-        pointages: [{ id: newId("p"), date: today(), worker: workerId, in: t, out: "—", onss: "En attente" }, ...s.pointages],
+        pointages: [{ id: newId("p"), date: TODAY_BE, worker: workerId, in: t, out: "—", onss: "En attente" }, ...s.pointages],
       };
     }
     if (w.checkOut) return s;

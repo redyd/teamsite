@@ -2,8 +2,8 @@
 
 // Vues partagées entre plusieurs espaces (chef, sécurité), branchées sur l'état partagé.
 import { useState } from "react";
-import { byId, deductionKey, fmtDuration, incidentStatuses, isPresent, teamName, workedMinutes, type Incident } from "@/data/demo";
-import { setDeduction, setIncidentStatus, today, useDemo, useNow } from "@/data/store";
+import { byId, deductionKey, fmtDuration, incidentStatuses, isPresent, teamName, TODAY_BE, workedMinutes, type Incident } from "@/data/demo";
+import { setDeduction, setIncidentStatus, useDemo, useNow } from "@/data/store";
 import { Badge, Button, Card, inputCls, Photo, Table } from "./ui";
 
 // Temps presté + correction : le chef retire les minutes non prestées (transport de matériel, trajet…).
@@ -73,7 +73,6 @@ export function HoursCell({ date, worker, name, start, end }: { date: string; wo
 
 export function PresenceTable() {
   const { workers, teams } = useDemo();
-  const date = today();
   return (
     <Card title={`Présents sur le chantier : ${workers.filter(isPresent).length} / ${workers.length}`}>
       <Table
@@ -84,7 +83,7 @@ export function PresenceTable() {
           w.trade,
           w.checkIn ?? "—",
           w.checkOut ?? "—",
-          <HoursCell key="h" date={date} worker={w.id} name={w.name} start={w.checkIn} end={w.checkOut} />,
+          <HoursCell key="h" date={TODAY_BE} worker={w.id} name={w.name} start={w.checkIn} end={w.checkOut} />,
           <Badge key="s">{isPresent(w) ? "Présent" : w.checkOut ? "Parti" : "Absent"}</Badge>,
         ])}
       />
