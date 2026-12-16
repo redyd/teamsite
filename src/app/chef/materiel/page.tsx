@@ -43,17 +43,19 @@ export default function Materiel() {
           rows={s.materials.map((m) => [
             m.name,
             <div key="q" className="flex items-center gap-2">
-              <input
-                type="number"
-                min={0}
-                aria-label={`Stock de ${m.name}`}
-                value={m.stock}
-                onChange={(e) => setStock(m.id, Number(e.target.value) || 0)}
-                className={`${inputCls} w-24 py-1.5`}
-              />
-              <span className="text-muted">{m.unit}</span>
+              <div className="w-24 shrink-0">
+                <input
+                  type="number"
+                  min={0}
+                  aria-label={`Stock de ${m.name}`}
+                  value={m.stock}
+                  onChange={(e) => setStock(m.id, Number(e.target.value) || 0)}
+                  className={`${inputCls} py-1.5`}
+                />
+              </div>
+              <span className="w-12 text-muted">{m.unit}</span>
             </div>,
-            `${m.min} ${m.unit}`, m.delivery ?? "—",
+            <span key="m" className="whitespace-nowrap">{m.min} {m.unit}</span>, m.delivery ?? "—",
             <Badge key="s">{stockStatus(m.stock, m.min)}</Badge>,
           ])}
         />

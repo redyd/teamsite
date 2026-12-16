@@ -21,10 +21,10 @@ export function Card({ title, children, className = "" }: { title?: string; chil
 
 export function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
-    <Card>
-      <p className="eyebrow text-muted">{label}</p>
-      <p className="mt-3 font-display text-[3.25rem] font-extrabold leading-[0.92] tabular-nums text-foreground">{value}</p>
-      {hint && <p className="mt-2 text-[13px] text-muted">{hint}</p>}
+    <Card className="min-w-0">
+      <p className="eyebrow text-[12px] leading-snug tracking-[0.06em] text-muted">{label}</p>
+      <p className="mt-3 font-display text-[2.5rem] font-extrabold leading-[0.92] tabular-nums text-foreground sm:text-[3.25rem]">{value}</p>
+      {hint && <p className="mt-2 text-[13px] leading-snug text-muted [overflow-wrap:anywhere]">{hint}</p>}
     </Card>
   );
 }

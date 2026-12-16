@@ -68,13 +68,13 @@ export const zones = [
 
 export type Lang = "fr" | "nl" | "en" | "ro" | "pl" | "ar";
 
-export const languages: Record<Lang, { label: string; voice: string; rtl?: boolean }> = {
-  fr: { label: "Français", voice: "fr-FR" },
-  nl: { label: "Nederlands", voice: "nl-BE" },
-  en: { label: "English", voice: "en-GB" },
-  ro: { label: "Română", voice: "ro-RO" },
-  pl: { label: "Polski", voice: "pl-PL" },
-  ar: { label: "العربية", voice: "ar-SA", rtl: true },
+export const languages: Record<Lang, { label: string; rtl?: boolean }> = {
+  fr: { label: "Français" },
+  nl: { label: "Nederlands" },
+  en: { label: "English" },
+  ro: { label: "Română" },
+  pl: { label: "Polski" },
+  ar: { label: "العربية", rtl: true },
 };
 
 export type Worker = {
@@ -293,12 +293,27 @@ export type Message = {
   translations?: Partial<Record<Lang, string>>;
   picto?: string;
   important?: boolean;
+  attachment?: Attachment;
 };
 
 const messages: Message[] = [
-  { id: "c1", channel: "all", author: "Sophie", time: "07:05", text: "Bonjour à tous, livraison de ciment ce matin à l'entrée principale." },
+  {
+    id: "c1",
+    channel: "all",
+    author: "Sophie",
+    time: "07:05",
+    text: "Bonjour à tous, livraison de ciment ce matin à l'entrée principale.",
+    translations: { ar: "صباح الخير للجميع، تسليم الإسمنت هذا الصباح عند المدخل الرئيسي." },
+  },
   { id: "c2", channel: "all", author: "Sophie", time: "07:10", text: presetConsignes[0].text.fr, translations: presetConsignes[0].text, picto: presetConsignes[0].picto, important: true },
-  { id: "c3", channel: "go", author: "Jan Peeters", time: "07:20", text: "Ahmed, commence par le mur nord, les blocs sont déjà montés." },
+  {
+    id: "c3",
+    channel: "go",
+    author: "Jan Peeters",
+    time: "07:20",
+    text: "Ahmed, commence par le mur nord, les blocs sont déjà montés.",
+    translations: { ar: "أحمد، ابدأ بالجدار الشمالي، البلوكات جاهزة." },
+  },
   { id: "c4", channel: "el", author: "Andrei Popescu", time: "09:02", text: "Tableau électrique toujours pas livré, on avance sur le câblage." },
   { id: "c5", channel: "fi", author: "Piotr Nowak", time: "09:20", text: "Plaques de l'étage 3 posées à 50 %." },
 ];
@@ -344,7 +359,7 @@ const works: Work[] = [
 // Communication de Thomas : conversations individuelles, par chantier, annonces.
 export type Conversation = { id: string; kind: "direct" | "site" | "annonce"; title: string; contact?: string; site?: string };
 export type Attachment = { kind: "photo" | "document"; name: string; data?: string };
-export type ConvMessage = { id: string; conv: string; author: string; time: string; text: string; attachment?: Attachment };
+export type ConvMessage = { id: string; conv: string; author: string; time: string; text: string; translations?: Partial<Record<Lang, string>>; attachment?: Attachment };
 
 const conversations: Conversation[] = [
   { id: "annonces", kind: "annonce", title: "Annonces générales" },
@@ -361,7 +376,14 @@ const convMessages: ConvMessage[] = [
   { id: "cm6", conv: "d-k4", author: "Laura Dupont", time: "Hier", text: "Je peux te prêter une équipe de 3 personnes à partir de lundi si besoin." },
   { id: "cm7", conv: "d-k5", author: "Pierre Lefèvre", time: "Hier", text: "Le client de Gand demande un point sur le retard. Peux-tu préparer un récapitulatif ?" },
   // Fils privés ouvrier ↔ chef de chantier (id « o-<ouvrier> »)
-  { id: "cm8", conv: "o-w1", author: "Sophie Laurent", time: "07:20", text: "Bonjour Ahmed, commence par le mur porteur R+1. Préviens-moi s'il manque des blocs." },
+  {
+    id: "cm8",
+    conv: "o-w1",
+    author: "Sophie Laurent",
+    time: "07:20",
+    text: "Bonjour Ahmed, commence par le mur porteur R+1. Préviens-moi s'il manque des blocs.",
+    translations: { ar: "مرحباً أحمد، ابدأ بالجدار الحامل في الطابق الأول. أخبرني إذا كان هناك نقص في البلوكات." },
+  },
   { id: "cm9", conv: "o-w3", author: "Youssef El Amrani", time: "08:10", text: "Sophie, la bétonnière fait un bruit bizarre. Je continue ?" },
 ];
 
@@ -404,6 +426,8 @@ export const initialState = {
   syncing: false,
   synced: null as number | null,
   stockCheckedAt: null as string | null,
+  // minutes retirées du temps presté (trajets, transport…), clé = deductionKey(date, ouvrier)
+  deductions: {} as Record<string, number>,
 };
 export type DemoState = typeof initialState;
 export type AlertStatus = "Nouveau" | "Pris en charge" | "Résolu";
@@ -418,4 +442,25 @@ export const channelName = (c: string, list: Team[]) => (c === "all" ? "Tout le 
 export const workerConv = (workerId: string) => `o-${workerId}`;
 export const isLate = (t: Task) => !!t.deadline && t.deadline < TODAY && t.status !== "Terminé";
 export const fmtDate = (d: string) => (d ? new Date(d + "T12:00").toLocaleDateString("fr-BE", { day: "numeric", month: "short", year: "numeric" }) : "—");
+// Langue du profil ouvrier (pour la traduction automatique).
+const langByName: Record<string, Lang> = {
+  Français: "fr",
+  Néerlandais: "nl",
+  Anglais: "en",
+  Roumain: "ro",
+  Polonais: "pl",
+  Arabe: "ar",
+};
+export const workerLang = (language?: string): Lang => (language && langByName[language]) || "fr";
+
 export const isPresent = (w: Worker) => !!w.checkIn && !w.checkOut;
+
+// Temps presté : de l'arrivée au départ (ou à maintenant si encore sur place), moins le temps retiré.
+export const deductionKey = (date: string, worker: string) => `${date}|${worker}`;
+const toMin = (hhmm: string) => {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+};
+export const workedMinutes = (start: string, end: string, deducted = 0) =>
+  Math.max(0, toMin(end) - toMin(start) - deducted);
+export const fmtDuration = (min: number) => `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")}`;

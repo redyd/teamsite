@@ -11,8 +11,8 @@ import {
   type AlertStatus, type Attachment, type DemoState, type Incident, type Meeting, type Message, type Site, type Task, type Team, type Work,
 } from "./demo";
 
-// v3 : ajout du conducteur de travaux (équipes, chantiers, planning…) ; l'ancien format est ignoré.
-const KEY = "teamsite-demo-v3";
+// v4 : heures prestées et traductions automatiques par profil ; l'ancien format est ignoré.
+const KEY = "teamsite-demo-v4";
 let state: DemoState = initialState;
 let loaded = false;
 const listeners = new Set<() => void>();
@@ -91,7 +91,17 @@ function update(fn: (s: DemoState) => DemoState) {
 }
 
 const now = () => new Date().toTimeString().slice(0, 5);
-const today = () => new Date().toLocaleDateString("fr-BE", { day: "2-digit", month: "2-digit", year: "numeric" });
+export const today = () => new Date().toLocaleDateString("fr-BE", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+// Heure courante (HH:MM), rafraîchie chaque minute ; null côté serveur pour éviter un décalage à l'hydratation.
+const subscribeMinute = (cb: () => void) => {
+  const id = setInterval(cb, 30_000);
+  return () => clearInterval(id);
+};
+export const useNow = () => useSyncExternalStore(subscribeMinute, now, () => null);
+
+export const setDeduction = (key: string, minutes: number) =>
+  update((s) => ({ ...s, deductions: { ...s.deductions, [key]: Math.max(0, Math.round(minutes)) } }));
 const newId = (p: string) => `${p}${Date.now().toString(36)}`;
 const patch = <T extends { id: string }>(list: T[], id: string, changes: Partial<T>) =>
   list.map((x) => (x.id === id ? { ...x, ...changes } : x));
@@ -144,12 +154,19 @@ export const setStock = (id: string, stock: number) =>
   update((s) => ({ ...s, materials: patch(s.materials, id, { stock: Math.max(0, stock) }) }));
 
 // preset : index d'une consigne préenregistrée (traduite) ; sinon texte libre non traduit.
-export const sendMessage = (channel: string, text: string, important: boolean, preset?: number) =>
+export const sendMessage = (
+  channel: string,
+  text: string,
+  important: boolean,
+  preset?: number,
+  author = "Sophie",
+  attachment?: Attachment,
+) =>
   update((s) => {
     const c = preset === undefined ? undefined : presetConsignes[preset];
     const msg: Message = {
-      id: newId("c"), channel, author: "Sophie", time: now(), important,
-      text: c ? c.text.fr : text, translations: c?.text, picto: c?.picto,
+      id: newId("c"), channel, author, time: now(), important,
+      text: c ? c.text.fr : text, translations: c?.text, picto: c?.picto, attachment,
     };
     return { ...s, messages: [...s.messages, msg] };
   });

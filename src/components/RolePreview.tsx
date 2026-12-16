@@ -119,6 +119,26 @@ const TRANSLATIONS: Record<LangCode, ScreenCopy> = {
   },
 };
 
+const LANGS = Object.keys(TRANSLATIONS) as LangCode[];
+
+// Superpose toutes les traductions dans la même cellule : la hauteur suit la plus longue
+// (souvent le polonais), donc rien ne bouge quand on change de langue.
+function Fit({ lang, pick }: { lang: LangCode; pick: (t: ScreenCopy) => React.ReactNode }) {
+  return (
+    <span className="grid">
+      {LANGS.map((code) => (
+        <span
+          key={code}
+          aria-hidden={code !== lang}
+          className={`col-start-1 row-start-1 ${code === lang ? "" : "invisible"}`}
+        >
+          {pick(TRANSLATIONS[code])}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export function RolePreview() {
   const [lang, setLang] = useState<LangCode>("FR");
   const [done, setDone] = useState(false);
@@ -152,9 +172,9 @@ export function RolePreview() {
           <div
             role="tablist"
             aria-label="Langue de la consigne"
-            className="mt-9 flex flex-wrap gap-2.5"
+            className="mt-9 grid max-w-sm grid-cols-2 gap-2.5"
           >
-            {(Object.keys(TRANSLATIONS) as LangCode[]).map((code) => {
+            {LANGS.map((code) => {
               const active = lang === code;
               return (
                 <button
@@ -163,7 +183,7 @@ export function RolePreview() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setLang(code)}
-                  className={`cursor-pointer rounded-[var(--radius-badge)] border-2 px-4 py-2.5 font-display text-[17px] font-bold uppercase tracking-[0.04em] transition-colors ${
+                  className={`cursor-pointer rounded-[var(--radius-badge)] border-2 px-4 py-2.5 text-center font-display text-[17px] font-bold uppercase tracking-[0.04em] transition-colors ${
                     active
                       ? "border-obsidian bg-obsidian text-accent"
                       : "border-obsidian/25 bg-background text-foreground hover:border-obsidian"
@@ -201,7 +221,7 @@ export function RolePreview() {
                       NAMUR-EST
                     </p>
                     <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ivory-muted">
-                      {t.zone}
+                      <Fit lang={lang} pick={(x) => x.zone} />
                     </p>
                   </div>
 
@@ -239,10 +259,10 @@ export function RolePreview() {
                 {/* Main task */}
                 <div>
                   <h3 className="font-display text-[34px] font-extrabold uppercase leading-[0.95] text-foreground">
-                    {t.task}
+                    <Fit lang={lang} pick={(x) => x.task} />
                   </h3>
                   <p className="mt-2.5 text-[16px] font-medium leading-[1.45] text-foreground/85">
-                    {t.instruction}
+                    <Fit lang={lang} pick={(x) => x.instruction} />
                   </p>
                 </div>
 
@@ -269,10 +289,10 @@ export function RolePreview() {
                   </svg>
                   <div className="min-w-0">
                     <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-accent">
-                      {t.safetyTitle}
+                      <Fit lang={lang} pick={(x) => x.safetyTitle} />
                     </p>
                     <p className="mt-0.5 text-[15px] font-semibold leading-snug text-ivory">
-                      {t.safetyRule}
+                      <Fit lang={lang} pick={(x) => x.safetyRule} />
                     </p>
                   </div>
                 </div>
@@ -329,7 +349,7 @@ export function RolePreview() {
                   <button
                     type="button"
                     onClick={() => setDone((prev) => !prev)}
-                    className={`flex h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-btn)] border-2 font-display text-[20px] font-extrabold uppercase tracking-[0.04em] transition-colors ${
+                    className={`flex min-h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-btn)] border-2 px-3 font-display text-[20px] font-extrabold uppercase tracking-[0.04em] transition-colors ${
                       done
                         ? "border-obsidian bg-obsidian text-accent"
                         : "border-accent bg-accent text-obsidian hover:bg-accent-hover"
@@ -340,7 +360,7 @@ export function RolePreview() {
                   </button>
 
                   {alerted ? (
-                    <div className="flex items-center justify-between gap-2 rounded-[var(--radius-btn)] bg-obsidian px-3.5 py-3 text-ivory">
+                    <div className="flex min-h-13 items-center justify-between gap-2 rounded-[var(--radius-btn)] bg-obsidian px-3.5 py-2 text-ivory">
                       <div className="min-w-0">
                         <p className="font-display text-[17px] font-bold uppercase leading-none text-accent">
                           {t.alertSent}
@@ -361,7 +381,7 @@ export function RolePreview() {
                     <button
                       type="button"
                       onClick={() => setAlerted(true)}
-                      className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-btn)] border-2 border-obsidian bg-background font-display text-[17px] font-bold uppercase tracking-[0.04em] text-obsidian transition-colors hover:bg-obsidian hover:text-ivory"
+                      className="flex min-h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-btn)] border-2 border-obsidian bg-background px-3 font-display text-[20px] font-bold uppercase tracking-[0.04em] text-obsidian transition-colors hover:bg-obsidian hover:text-ivory"
                     >
                       <svg
                         aria-hidden="true"

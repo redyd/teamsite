@@ -53,7 +53,7 @@ export default function Home() {
           />
         </svg>
 
-        <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-7 md:px-10">
+        <header className="relative z-10 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-4 px-6 py-7 md:px-10">
           <a
             href="#"
             className="flex items-center gap-3 font-display text-[32px] font-extrabold uppercase tracking-[0.02em] text-ivory"
@@ -72,7 +72,7 @@ export default function Home() {
 
           <nav
             aria-label="Navigation principale"
-            className="hidden items-center gap-8 text-[15px] font-semibold uppercase tracking-[0.06em] text-ivory-muted md:flex"
+            className="hidden items-center gap-5 text-[14px] font-semibold uppercase tracking-[0.05em] text-ivory-muted lg:flex"
           >
             <a href="#terrain" className="transition-colors hover:text-accent">
               Le terrain
@@ -85,9 +85,14 @@ export default function Home() {
             </a>
           </nav>
 
-          <a href="#pilote" className="btn-primary">
-            Demander un pilote
-          </a>
+          <div className="grid w-full grid-cols-2 gap-3 whitespace-nowrap sm:w-auto [&>a]:px-3 [&>a]:py-3 [&>a]:text-[16px] sm:[&>a]:px-4 sm:[&>a]:py-3.5 sm:[&>a]:text-[17px]">
+            <a href="/demo" className="btn-secondary-dark">
+              Lancer la démo
+            </a>
+            <a href="#pilote" className="btn-primary">
+              Demander un pilote
+            </a>
+          </div>
         </header>
 
         <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-16 pt-16 md:px-10 md:pb-24">
@@ -98,22 +103,19 @@ export default function Home() {
             <span className="text-accent">lisible</span>.
           </h1>
 
-          <div className="mt-12 grid gap-8 border-t-2 border-obsidian-border pt-8 md:grid-cols-12 md:items-end">
-            <p className="max-w-xl text-[19px] font-medium leading-[1.5] text-ivory/90 md:col-span-7 md:text-[21px]">
+          <div className="mt-12 grid gap-8 border-t-2 border-obsidian-border pt-8 lg:grid-cols-12 lg:items-end">
+            <p className="max-w-xl text-[19px] font-medium leading-[1.5] text-ivory/90 lg:col-span-6 md:text-[21px]">
               Chaque ouvrier sait quoi faire, avec quoi, en sécurité — et est
               pointé automatiquement. Une seule application pensée pour les
               entreprises de construction belges.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 md:col-span-5 md:justify-end">
+            <div className="grid gap-4 whitespace-nowrap sm:w-max sm:grid-cols-2 lg:col-span-6 lg:justify-self-end">
               <a href="#pilote" className="btn-primary">
                 Planifier un pilote
               </a>
               <a href="#ecran" className="btn-secondary-dark">
                 Écran ouvrier
-              </a>
-              <a href="/demo" className="btn-secondary-dark">
-                Lancer la démo
               </a>
             </div>
           </div>
@@ -296,7 +298,7 @@ export default function Home() {
             </div>
 
             <p className="border-t border-obsidian-border pt-4 font-mono text-[13px] text-ivory-muted">
-              Boîtiers pensés pour résister au chantier · Synchronisation
+              Boîtiers pensés pour résister sur chantier · Synchronisation
               automatique en fin de journée
             </p>
           </article>
@@ -312,8 +314,9 @@ export default function Home() {
               <p className="mt-4 text-[17px] leading-[1.6] text-ivory-muted">
                 À partir d&apos;avril 2027, l&apos;enregistrement en temps réel
                 des entrées et sorties devient obligatoire sur les chantiers dès
-                500 000 € HTVA. Vos ouvriers se pointent directement par QR code
-                sur place, sans outil supplémentaire.
+                500 000 € HTVA. Sur place, chaque ouvrier enregistre son arrivée
+                et son départ en scannant un QR code avec son téléphone : aucun
+                badge ni appareil à acheter.
               </p>
             </div>
 
