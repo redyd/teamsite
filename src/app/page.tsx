@@ -102,6 +102,9 @@ export default function Home() {
               <a href="#ecran" className="btn-secondary-dark">
                 Écran ouvrier
               </a>
+              <a href="/demo" className="btn-secondary-dark">
+                Lancer la démo
+              </a>
             </div>
           </div>
         </div>
