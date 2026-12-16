@@ -1,0 +1,13 @@
+services:
+  teamsite:
+    image: registry.redyd.dev/helmo/teamsite:latest
+    container_name: teamsite
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
