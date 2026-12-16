@@ -25,9 +25,9 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Teamsite — Stratégie & Transformation",
+  title: "TeamSite — L'application de chantier pour la construction belge",
   description:
-    "Direction artistique éditoriale : typographie Instrument Serif & DM Sans, contrastes albâtre, obsidienne et vert forêt.",
+    "Chaque ouvrier sait quoi faire, avec quoi, en sécurité, et est pointé automatiquement. Tâches, consignes multilingues, stocks, sécurité, mode hors ligne et conformité ONSS 2027.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
