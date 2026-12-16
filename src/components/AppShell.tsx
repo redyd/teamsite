@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { byId, currentWorkerId, profiles, site, type Profile } from "@/data/demo";
@@ -32,8 +33,17 @@ function Header({ profile, wide }: { profile: Profile; wide: boolean }) {
     <header className="surface-grain sticky top-0 z-10 border-t-[5px] border-accent bg-obsidian text-ivory">
       <div className={`relative z-10 mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 ${wide ? "max-w-7xl" : "max-w-md"}`}>
         <div>
-          <Link href="/demo" className="font-display text-[26px] font-extrabold uppercase tracking-[0.02em] text-ivory">
-            TeamSite<span className="text-accent">.</span>
+          <Link href="/demo" className="inline-flex items-center gap-2.5 font-display text-[26px] font-extrabold uppercase tracking-[0.02em] text-ivory">
+            <Image
+              src="/logo.png"
+              alt=""
+              width={32}
+              height={32}
+              className="h-8 w-8 rounded-[var(--radius-badge)] border border-obsidian-border"
+            />
+            <span>
+              TeamSite<span className="text-accent">.</span>
+            </span>
           </Link>
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-ivory-muted">
             {profiles[profile].role} · <span className="text-accent">Prototype de démonstration</span>

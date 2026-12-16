@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { profiles, site, type Profile } from "@/data/demo";
 
@@ -7,8 +8,17 @@ export default function Demo() {
   return (
     <section className="surface-grain relative flex flex-1 flex-col border-t-[5px] border-accent bg-obsidian text-ivory">
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 py-20 md:px-10">
-        <Link href="/" className="font-display text-[32px] font-extrabold uppercase tracking-[0.02em] text-ivory">
-          TeamSite<span className="text-accent">.</span>
+        <Link href="/" className="inline-flex items-center gap-3 self-start font-display text-[32px] font-extrabold uppercase tracking-[0.02em] text-ivory">
+          <Image
+            src="/logo.png"
+            alt=""
+            width={40}
+            height={40}
+            className="h-10 w-10 rounded-[var(--radius-btn)] border border-obsidian-border"
+          />
+          <span>
+            TeamSite<span className="text-accent">.</span>
+          </span>
         </Link>
         <p className="eyebrow-tag mt-14 self-start">Prototype de démonstration · {site.name}</p>
         <h1 className="display-section mt-4 max-w-3xl text-ivory">

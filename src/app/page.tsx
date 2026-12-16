@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { PilotForm } from "@/components/PilotForm";
 import { RolePreview } from "@/components/RolePreview";
 
@@ -55,9 +56,18 @@ export default function Home() {
         <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-7 md:px-10">
           <a
             href="#"
-            className="font-display text-[32px] font-extrabold uppercase tracking-[0.02em] text-ivory"
+            className="flex items-center gap-3 font-display text-[32px] font-extrabold uppercase tracking-[0.02em] text-ivory"
           >
-            TeamSite<span className="text-accent">.</span>
+            <Image
+              src="/logo.png"
+              alt=""
+              width={40}
+              height={40}
+              className="h-10 w-10 rounded-[var(--radius-btn)] border border-obsidian-border"
+            />
+            <span>
+              TeamSite<span className="text-accent">.</span>
+            </span>
           </a>
 
           <nav
