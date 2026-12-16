@@ -73,26 +73,26 @@ export function RolePreview() {
   return (
     <section
       id="ecran"
-      className="border-y border-border bg-surface/75"
+      className="border-y-2 border-border bg-surface"
     >
       <div className="mx-auto grid max-w-6xl gap-12 px-6 py-24 md:grid-cols-12 md:items-start md:px-10 md:py-28">
-        {/* Left editorial column */}
+        {/* Left column */}
         <div className="md:col-span-5">
-          <p className="eyebrow text-accent-text">02 / L&apos;écran ouvrier</p>
-          <h2 className="display-section mt-3 text-foreground">
+          <p className="eyebrow-tag">02 / L&apos;écran ouvrier</p>
+          <h2 className="display-section mt-4 text-foreground">
             Écrit en français. Lu dans sa langue.
           </h2>
-          <p className="mt-4 max-w-sm text-[15px] leading-[1.6] text-muted">
+          <p className="mt-4 max-w-sm text-[17px] leading-[1.6] text-muted">
             Le chef rédige la consigne une fois. Chaque ouvrier la reçoit
             traduite sur son téléphone, avec le matériel attribué et deux
             actions claires.
           </p>
 
-          {/* Editorial underlined language selector */}
+          {/* Tactile language selector */}
           <div
             role="tablist"
             aria-label="Langue de la consigne"
-            className="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-b border-border"
+            className="mt-9 flex flex-wrap gap-2.5"
           >
             {(Object.keys(TRANSLATIONS) as LangCode[]).map((code) => {
               const active = lang === code;
@@ -103,10 +103,10 @@ export function RolePreview() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setLang(code)}
-                  className={`cursor-pointer border-b-2 pb-3 text-[13px] transition-colors ${
+                  className={`cursor-pointer rounded-[var(--radius-badge)] border-2 px-4 py-2.5 font-display text-[17px] font-bold uppercase tracking-[0.04em] transition-colors ${
                     active
-                      ? "border-accent text-foreground font-medium"
-                      : "border-transparent text-muted hover:text-foreground"
+                      ? "border-obsidian bg-obsidian text-accent"
+                      : "border-obsidian/25 bg-background text-foreground hover:border-obsidian"
                   }`}
                 >
                   {TRANSLATIONS[code].name}
@@ -115,49 +115,49 @@ export function RolePreview() {
             })}
           </div>
 
-          <p className="mt-4 text-[12px] text-muted">
+          <p className="mt-5 font-mono text-[13px] font-medium text-muted">
             Fonctionne même sans connexion mobile.
           </p>
         </div>
 
         {/* Right tactile field work-order card */}
         <div className="md:col-span-7 md:pl-6">
-          <div className="overflow-hidden rounded-[var(--radius-card)] border border-border bg-background">
+          <div className="overflow-hidden rounded-[var(--radius-card)] border-2 border-obsidian bg-background shadow-[6px_6px_0px_#242423]">
             {/* Dark rugged header bar */}
-            <div className="flex items-center justify-between bg-obsidian px-6 py-3.5 font-mono text-[11px] text-ivory-muted">
+            <div className="flex items-center justify-between bg-obsidian px-6 py-4 font-mono text-[13px] font-semibold text-ivory-muted">
               <span>CHANTIER NAMUR-EST</span>
-              <span className="text-accent-bright">HORS LIGNE · {lang}</span>
+              <span className="text-accent">HORS LIGNE · {lang}</span>
             </div>
 
             {/* Body */}
             <div className="p-6 md:p-8">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-4">
-                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-border pb-4">
+                <p className="font-mono text-[13px] font-semibold uppercase tracking-[0.1em] text-muted">
                   {t.zone}
                 </p>
-                <p className="font-mono text-[11px] text-muted">
+                <p className="font-mono text-[13px] font-semibold text-obsidian">
                   08:30 — 12:00
                 </p>
               </div>
 
-              <h3 className="mt-5 font-serif text-[30px] leading-[1.1] text-foreground">
+              <h3 className="mt-5 font-display text-[36px] font-extrabold uppercase leading-[0.98] text-foreground md:text-[42px]">
                 {t.task}
               </h3>
 
-              <p className="mt-3 text-[15px] leading-[1.65] text-foreground/85">
+              <p className="mt-4 text-[17px] font-medium leading-[1.55] text-foreground/90 md:text-[18px]">
                 {t.note}
               </p>
 
-              <div className="mt-6 flex items-baseline justify-between gap-4 border-t border-border pt-4 text-[13px]">
-                <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+              <div className="mt-6 flex flex-wrap items-baseline justify-between gap-4 border-t-2 border-border pt-4 text-[16px]">
+                <span className="font-mono text-[13px] font-semibold uppercase tracking-[0.1em] text-muted">
                   Matériel
                 </span>
-                <span className="text-right font-medium text-foreground">
+                <span className="text-right font-semibold text-foreground">
                   {t.gear}
                 </span>
               </div>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setDone((prev) => !prev)}
