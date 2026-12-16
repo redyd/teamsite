@@ -40,6 +40,9 @@ const tones: Record<string, string> = {
 const toneOf: Record<string, keyof typeof tones> = {
   "Terminé": "green", "Envoyé (simulation)": "green", "Résolu": "green", "Traité": "green", "Présent": "green", "OK": "green",
   "En cours": "amber", "En attente": "amber", "Pris en charge": "amber", "Moyenne": "amber", "Stock bas": "amber",
+  "Livré": "green", "Confirmée": "green", "Disponible": "green",
+  "Non confirmée": "amber", "Affectée": "amber", "Normale": "amber", "En préparation": "amber",
+  "En retard": "red", "Haute": "red", "Manque": "red",
   "Bloqué": "red", "Erreur": "red", "Nouveau": "red", "Élevée": "red", "Rupture": "red", "Absent": "red", "Important": "red",
 };
 
@@ -140,4 +143,19 @@ export function Photo({ src, alt }: { src?: string; alt: string }) {
 
 export function stockStatus(stock: number, min: number) {
   return stock === 0 ? "Rupture" : stock < min ? "Stock bas" : "OK";
+}
+
+export function Progress({ label, done, total, hint }: { label: React.ReactNode; done: number; total: number; hint?: string }) {
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  return (
+    <div className="py-2.5">
+      <div className="mb-1 flex justify-between gap-2 text-[15px]">
+        <span className="font-medium text-foreground">{label}</span>
+        <span className="shrink-0 tabular-nums text-muted">{hint ?? `${done}/${total} · ${pct} %`}</span>
+      </div>
+      <div className="h-2 rounded-full bg-background" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+        <div className="h-2 rounded-full bg-accent" style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
 }

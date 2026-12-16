@@ -5,10 +5,14 @@
 // (Ahmed dans une fenêtre, Sophie dans une autre : les changements apparaissent chez l'autre).
 // shortcut: un seul navigateur ; pour plusieurs appareils il faudra un vrai backend temps réel.
 
-import { useSyncExternalStore } from "react";
-import { currentWorkerId, initialState, ONSS_SENT, presetConsignes, type DemoState, type Incident, type Message, type Task } from "./demo";
+import { useMemo, useSyncExternalStore } from "react";
+import {
+  currentWorkerId, initialState, MAIN_SITE, ONSS_SENT, presetConsignes,
+  type AlertStatus, type Attachment, type DemoState, type Incident, type Meeting, type Message, type Site, type Task, type Team, type Work,
+} from "./demo";
 
-const KEY = "teamsite-demo-v2";
+// v3 : ajout du conducteur de travaux (équipes, chantiers, planning…) ; l'ancien format est ignoré.
+const KEY = "teamsite-demo-v3";
 let state: DemoState = initialState;
 let loaded = false;
 const listeners = new Set<() => void>();
@@ -40,9 +44,32 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-export function useDemo() {
+// Vue globale, tous chantiers : espace du conducteur de travaux.
+export function useGlobal() {
   // Côté serveur et à l'hydratation : état initial, puis l'état sauvegardé.
   return useSyncExternalStore(subscribe, () => state, () => initialState);
+}
+
+// Vue du chantier de Bruxelles : Ahmed, Sophie et Marc ne voient que leur chantier.
+export function useDemo() {
+  const s = useGlobal();
+  return useMemo(() => siteView(s), [s]);
+}
+
+function siteView(s: DemoState): DemoState {
+  const teams = s.teams.filter((t) => t.site === MAIN_SITE);
+  const ids = new Set(teams.map((t) => t.id));
+  const materials = s.materials.filter((m) => (m.site ?? MAIN_SITE) === MAIN_SITE);
+  const matIds = new Set(materials.map((m) => m.id));
+  return {
+    ...s,
+    teams,
+    workers: s.workers.filter((w) => ids.has(w.team) || w.id === currentWorkerId),
+    tasks: s.tasks.filter((t) => ids.has(t.team)),
+    materials,
+    materialReports: s.materialReports.filter((r) => matIds.has(r.material)),
+    incidents: s.incidents.filter((i) => (i.site ?? MAIN_SITE) === MAIN_SITE),
+  };
 }
 
 function commit(fn: (s: DemoState) => DemoState) {
@@ -98,7 +125,7 @@ export const saveTask = (task: Omit<Task, "id"> & { id?: string }) =>
 export const addIncident = (i: Pick<Incident, "title" | "zone" | "severity" | "photo">) =>
   update((s) => ({
     ...s,
-    incidents: [{ ...i, id: newId("i"), type: "Danger", reporter: currentWorkerId, time: now(), status: "Nouveau" }, ...s.incidents],
+    incidents: [{ ...i, id: newId("i"), type: "Danger", reporter: currentWorkerId, time: now(), status: "Nouveau", site: MAIN_SITE }, ...s.incidents],
   }));
 
 export const setIncidentStatus = (id: string, status: Incident["status"]) =>
@@ -176,3 +203,60 @@ export function readPhoto(file: File): Promise<string> {
     img.src = URL.createObjectURL(file);
   });
 }
+
+// --- Conducteur de travaux ---
+
+// Un ouvrier qui quitte une équipe n'est plus assigné à ses tâches.
+const unassignLeavers = (s: DemoState): DemoState => ({
+  ...s,
+  tasks: s.tasks.map((t) =>
+    t.assignee && s.workers.find((w) => w.id === t.assignee)?.team !== t.team ? { ...t, assignee: "" } : t,
+  ),
+});
+
+// Crée ou modifie une équipe ; members = ids des ouvriers (ils quittent leur ancienne équipe).
+export const saveTeam = (team: Omit<Team, "id"> & { id?: string }, members: string[]) =>
+  update((s) => {
+    const id = team.id ?? newId("e");
+    const teams = team.id ? patch(s.teams, id, { ...team, id }) : [...s.teams, { ...team, id }];
+    const workers = s.workers.map((w) =>
+      members.includes(w.id) ? { ...w, team: id } : w.team === id ? { ...w, team: "" } : w,
+    );
+    return unassignLeavers({ ...s, teams, workers });
+  });
+
+// Supprime l'équipe et ses tâches ; ses ouvriers deviennent disponibles.
+export const deleteTeam = (id: string) =>
+  update((s) => ({
+    ...s,
+    teams: s.teams.filter((t) => t.id !== id),
+    workers: s.workers.map((w) => (w.team === id ? { ...w, team: "" } : w)),
+    tasks: s.tasks.filter((t) => t.team !== id),
+    works: s.works.map((w) => (w.team === id ? { ...w, team: "" } : w)),
+  }));
+
+export const saveSite = (id: string, changes: Partial<Site>) =>
+  update((s) => ({ ...s, sites: patch(s.sites, id, changes) }));
+
+export const saveWork = (work: Omit<Work, "id"> & { id?: string }) =>
+  update((s) => ({
+    ...s,
+    works: work.id ? patch(s.works, work.id, work) : [...s.works, { ...work, id: newId("x") }],
+  }));
+
+export const deleteWork = (id: string) => update((s) => ({ ...s, works: s.works.filter((w) => w.id !== id) }));
+
+export const sendConv = (conv: string, author: string, text: string, attachment?: Attachment) =>
+  update((s) => ({
+    ...s,
+    convMessages: [...s.convMessages, { id: newId("cm"), conv, author, time: now(), text, attachment }],
+  }));
+
+export const saveMeeting = (meeting: Omit<Meeting, "id"> & { id?: string }) =>
+  update((s) => ({
+    ...s,
+    meetings: meeting.id ? patch(s.meetings, meeting.id, meeting) : [...s.meetings, { ...meeting, id: newId("r") }],
+  }));
+
+export const setAlertStatus = (key: string, status: AlertStatus) =>
+  update((s) => ({ ...s, alertStatus: { ...s.alertStatus, [key]: status } }));

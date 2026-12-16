@@ -1,6 +1,6 @@
 "use client";
 
-import { byId, teamById } from "@/data/demo";
+import { byId, teamName } from "@/data/demo";
 import { useDemo } from "@/data/store";
 import { Badge, Card, PageHeader, Table } from "@/components/ui";
 
@@ -14,7 +14,7 @@ export default function Pointages() {
           head={["Date", "Ouvrier", "Équipe", "Arrivée", "Départ", "ONSS"]}
           rows={s.pointages.map((p) => {
             const w = byId(s.workers, p.worker);
-            return [p.date, w.name, teamById(w.team).name, p.in, p.out, <Badge key="o">{p.onss}</Badge>];
+            return [p.date, w.name, teamName(s.teams, w.team), p.in, p.out, <Badge key="o">{p.onss}</Badge>];
           })}
         />
       </Card>

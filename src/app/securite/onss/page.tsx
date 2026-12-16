@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { byId, ONSS_SENT, teamById } from "@/data/demo";
+import { byId, ONSS_SENT, teamName } from "@/data/demo";
 import { transmitOnss, useDemo } from "@/data/store";
 import { Badge, Button, Card, PageHeader, Table } from "@/components/ui";
 
@@ -46,7 +46,7 @@ export default function Onss() {
             head={["Date", "Ouvrier", "Équipe", "Arrivée", "Départ", "Statut de transmission"]}
             rows={s.pointages.map((p) => {
               const w = byId(s.workers, p.worker);
-              return [p.date, w.name, teamById(w.team).name, p.in, p.out, <Badge key="o">{sending && p.onss !== ONSS_SENT ? "Envoi…" : p.onss}</Badge>];
+              return [p.date, w.name, teamName(s.teams, w.team), p.in, p.out, <Badge key="o">{sending && p.onss !== ONSS_SENT ? "Envoi…" : p.onss}</Badge>];
             })}
           />
         </Card>
