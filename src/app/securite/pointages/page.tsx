@@ -1,15 +1,19 @@
-import { pointageHistory, teamById, workerById } from "@/data/demo";
+"use client";
+
+import { byId, teamById } from "@/data/demo";
+import { useDemo } from "@/data/store";
 import { Badge, Card, PageHeader, Table } from "@/components/ui";
 
 export default function Pointages() {
+  const s = useDemo();
   return (
     <>
-      <PageHeader title="Historique des pointages" subtitle="Entrées et sorties par scan QR" />
+      <PageHeader title="Historique des pointages" subtitle="Arrivées et départs par scan QR" />
       <Card>
         <Table
-          head={["Date", "Ouvrier", "Équipe", "Entrée", "Sortie", "ONSS"]}
-          rows={pointageHistory.map((p) => {
-            const w = workerById(p.worker);
+          head={["Date", "Ouvrier", "Équipe", "Arrivée", "Départ", "ONSS"]}
+          rows={s.pointages.map((p) => {
+            const w = byId(s.workers, p.worker);
             return [p.date, w.name, teamById(w.team).name, p.in, p.out, <Badge key="o">{p.onss}</Badge>];
           })}
         />

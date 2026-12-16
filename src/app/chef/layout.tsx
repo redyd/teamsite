@@ -8,6 +8,7 @@ const nav = [
   { href: "/chef/materiel", label: "Matériel et stocks" },
   { href: "/chef/securite", label: "Sécurité" },
   { href: "/chef/presences", label: "Présences" },
+  { href: "/chef/boitier", label: "Boîtier Wi-Fi" },
 ];
 
 export default function Layout({ children }: LayoutProps<"/chef">) {
