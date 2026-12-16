@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { profiles, site, type Profile } from "@/data/demo";
 
-const index: Record<Profile, string> = { ouvrier: "01", chef: "02", securite: "03" };
+const index: Record<Profile, string> = { ouvrier: "01", chef: "02", securite: "03", conducteur: "04" };
 
 export default function Demo() {
   return (
@@ -14,7 +14,7 @@ export default function Demo() {
         <h1 className="display-section mt-4 max-w-3xl text-ivory">
           Choisissez un <span className="text-accent">personnage</span>.
         </h1>
-        <div className="mt-12 grid gap-px overflow-hidden rounded-[var(--radius-card)] border-2 border-obsidian-border bg-obsidian-border sm:grid-cols-3">
+        <div className="mt-12 grid gap-px overflow-hidden rounded-[var(--radius-card)] border-2 border-obsidian-border bg-obsidian-border sm:grid-cols-2 lg:grid-cols-4">
           {(Object.keys(profiles) as Profile[]).map((p) => (
             <Link key={p} href={profiles[p].home} className="flex flex-col gap-2 border-t-[5px] border-transparent bg-obsidian-surface p-6 transition-colors hover:border-accent hover:bg-obsidian">
               <span className="font-mono text-[13px] font-semibold text-accent">{index[p]}</span>

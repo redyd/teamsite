@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { byId, channelName, isPresent, site, teams } from "@/data/demo";
+import { byId, channelName, isPresent, site } from "@/data/demo";
 import { useDemo } from "@/data/store";
 import { Badge, Card, Item, List, PageHeader, Stat, stockStatus } from "@/components/ui";
 
@@ -23,7 +23,7 @@ export default function Dashboard() {
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card title="Avancement par équipe">
           <List>
-            {teams.map((t) => {
+            {s.teams.map((t) => {
               const tt = s.tasks.filter((x) => x.team === t.id);
               const d = tt.filter((x) => x.status === "Terminé").length;
               return (
@@ -54,7 +54,7 @@ export default function Dashboard() {
         </Card>
         <Card title="Derniers messages">
           <List>
-            {s.messages.slice(-3).reverse().map((m) => <Item key={m.id} title={m.text} meta={`${m.author} · ${channelName(m.channel)} · ${m.time}`} />)}
+            {s.messages.slice(-3).reverse().map((m) => <Item key={m.id} title={m.text} meta={`${m.author} · ${channelName(m.channel, s.teams)} · ${m.time}`} />)}
           </List>
         </Card>
       </div>

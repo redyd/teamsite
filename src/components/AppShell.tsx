@@ -117,7 +117,7 @@ export function DesktopShell({ profile, nav, children }: { profile: Profile; nav
       <Header profile={profile} wide />
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col lg:flex-row">
         <nav aria-label="Navigation" className="border-b-2 border-border lg:w-64 lg:shrink-0 lg:border-r-2 lg:border-b-0">
-          <p className="eyebrow hidden px-6 pt-8 pb-3 text-muted lg:block">{site.name}</p>
+          <p className="eyebrow hidden px-6 pt-8 pb-3 text-muted lg:block">{profile === "conducteur" ? "Supervision · tous les chantiers" : site.name}</p>
           <ul className="flex gap-1 overflow-x-auto px-4 py-3 lg:flex-col lg:px-3">
             {nav.map((n) => {
               const active = isActive(pathname, n.href, home);

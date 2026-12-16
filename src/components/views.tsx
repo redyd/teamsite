@@ -1,19 +1,19 @@
 "use client";
 
 // Vues partagées entre plusieurs espaces (chef, sécurité), branchées sur l'état partagé.
-import { byId, incidentStatuses, isPresent, teamById, type Incident } from "@/data/demo";
+import { byId, incidentStatuses, isPresent, teamName, type Incident } from "@/data/demo";
 import { setIncidentStatus, useDemo } from "@/data/store";
 import { Badge, Card, inputCls, Photo, Table } from "./ui";
 
 export function PresenceTable() {
-  const { workers } = useDemo();
+  const { workers, teams } = useDemo();
   return (
     <Card title={`Présents sur le chantier : ${workers.filter(isPresent).length} / ${workers.length}`}>
       <Table
         head={["Ouvrier", "Équipe", "Métier", "Arrivée", "Départ", "Statut"]}
         rows={workers.map((w) => [
           w.name,
-          teamById(w.team).name,
+          teamName(teams, w.team),
           w.trade,
           w.checkIn ?? "—",
           w.checkOut ?? "—",
